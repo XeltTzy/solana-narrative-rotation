@@ -52,14 +52,13 @@ CoinGecko with the secret, cached for 5 minutes.
 
 Base URL `https://pro-api.coingecko.com/api/v3`, auth header
 `x-cg-pro-api-key` (Analyst plan: 500 calls/min, 500k calls/month — this app
-uses ~2 calls per refresh, cached 5 min).
+uses ~10 calls per refresh (categories + 8 sector markets + pools), cached 5 min).
 
 | Endpoint | Used for |
 |---|---|
 | `GET /coins/categories` | Sector market cap, 24h volume, 24h market-cap change for the 8 tracked Solana-ecosystem sectors |
-| `GET /coins/markets?category=<id>&price_change_percentage=7d,30d` | Market-cap-weighted 7d/30d sector momentum and top movers per sector (full build) |
+| `GET /coins/markets?category=<id>&price_change_percentage=7d,30d` | Market-cap-weighted 7d/30d sector momentum and top movers per sector |
 | `GET /onchain/networks/solana/trending_pools?include=base_token,dex` | Trending Solana DEX pools: price, 24h change, volume, liquidity (reserve), buy/sell counts |
-| `GET /search/trending` | Trending categories cross-check (full build) |
 
 The rotation score is computed in the browser from those inputs:
 45% 7-day momentum + 35% volume expansion + 20% market-share gain, each
@@ -105,7 +104,8 @@ screenshots/     dashboard previews
 - [x] Dashboard UI, rotation score, weekly-note generator, sample fallback
 - [x] Server-side proxy design (local Python + Cloudflare Worker)
 - [x] Hackathon Analyst key verified live; real-data snapshot (`live-snapshot.json`) embedded as labelled fallback
-- [ ] Set Worker secret → continuously live 7d/30d category momentum + movers
+- [x] Real 7d/30d category momentum + movers in live snapshot and proxy (Payments = `payment-solutions` category)
+- [ ] Set Worker secret → continuously live data instead of labelled snapshot
 - [x] Deploy live demo (Cloudflare Worker)
 - [ ] Recapture screenshots from the live build
 - [ ] Demo video ≤ 3 minutes

@@ -1,166 +1,234 @@
 {
-  "generatedAt": "2026-12-11T07:55:25.444575+00:00",
+  "generatedAt": "2026-12-11T10:20:03.528542+00:00",
   "source": "CoinGecko API (Analyst) live snapshot",
   "sectors": [
     {
       "id": "solana-meme-coins",
       "name": "Memecoins",
-      "marketCap": 1601605788.9090466,
-      "change24h": -5.710746709825092,
-      "change7d": -5.710746709825092,
-      "change30d": -5.710746709825092,
-      "volume24h": 233897652.08528754,
-      "volumeChange7d": 0,
-      "shareChange7d": 0
+      "marketCap": 1629740098.3375087,
+      "change24h": -1.5721244221007604,
+      "change7d": -8.750918111189643,
+      "change30d": -27.541948324709967,
+      "volume24h": 233316033.1948436,
+      "volumeChange7d": null,
+      "shareChange7d": -0.06580814760819598
     },
     {
       "id": "decentralized-finance-defi",
       "name": "DeFi",
-      "marketCap": 48018969530.48038,
-      "change24h": -3.059463099432168,
-      "change7d": -3.059463099432168,
-      "change30d": -3.059463099432168,
-      "volume24h": 3272761298.1457114,
-      "volumeChange7d": 0,
-      "shareChange7d": 0
+      "marketCap": 48851979613.70699,
+      "change24h": 0.1761228827398701,
+      "change7d": -3.0361422939315488,
+      "change30d": -12.416557498764549,
+      "volume24h": 3284472371.2487993,
+      "volumeChange7d": null,
+      "shareChange7d": 0.15634205107306798
     },
     {
       "id": "artificial-intelligence",
       "name": "AI",
-      "marketCap": 14678487344.196367,
-      "change24h": -5.966706404084786,
-      "change7d": -5.966706404084786,
-      "change30d": -5.966706404084786,
-      "volume24h": 1208424800.7867424,
-      "volumeChange7d": 0,
-      "shareChange7d": 0
+      "marketCap": 14914079409.92717,
+      "change24h": -2.5101809809741598,
+      "change7d": -4.243642733489838,
+      "change30d": -7.468608725786942,
+      "volume24h": 1189169502.668835,
+      "volumeChange7d": null,
+      "shareChange7d": -0.08313747637813762
     },
     {
       "id": "depin",
       "name": "DePIN",
-      "marketCap": 6176030731.993867,
-      "change24h": -5.215052461322667,
-      "change7d": -5.215052461322667,
-      "change30d": -5.215052461322667,
-      "volume24h": 353858695.88365626,
-      "volumeChange7d": 0,
-      "shareChange7d": 0
+      "marketCap": 6309909753.744756,
+      "change24h": -1.1542982991281632,
+      "change7d": -6.924664046784711,
+      "change30d": -24.68598420293025,
+      "volume24h": 308066756.29074436,
+      "volumeChange7d": null,
+      "shareChange7d": -0.16324377994913508
     },
     {
       "id": "real-world-assets-rwa",
       "name": "RWA",
-      "marketCap": 67215748909.55581,
-      "change24h": 68.07375608648012,
-      "change7d": 68.07375608648012,
-      "change30d": 68.07375608648012,
-      "volume24h": 3086981467.529499,
-      "volumeChange7d": 0,
-      "shareChange7d": 0
+      "marketCap": 67504026429.958115,
+      "change24h": 70.08318134918431,
+      "change7d": -3.0872893835575344,
+      "change30d": -8.846399604567583,
+      "volume24h": 3173566268.3298,
+      "volumeChange7d": null,
+      "shareChange7d": 0.19124411961736598
     },
     {
       "id": "gaming",
       "name": "Gaming",
-      "marketCap": 2422587273.576206,
-      "change24h": -3.236174228526835,
-      "change7d": -3.236174228526835,
-      "change30d": -3.236174228526835,
-      "volume24h": 335756770.75279003,
-      "volumeChange7d": 0,
-      "shareChange7d": 0
+      "marketCap": 2479492282.2724442,
+      "change24h": 0.0011665930941999047,
+      "change7d": -1.4544884215156184,
+      "change30d": -20.039751155565032,
+      "volume24h": 357233583.99174744,
+      "volumeChange7d": null,
+      "shareChange7d": 0.0356270545964239
+    },
+    {
+      "id": "payment-solutions",
+      "name": "Payments",
+      "marketCap": 1326148778.7221262,
+      "change24h": -2.5307150625155987,
+      "change7d": -10.263948692877742,
+      "change30d": -24.049874330150452,
+      "volume24h": 61326707.23416368,
+      "volumeChange7d": null,
+      "shareChange7d": -0.07008294970820383
     },
     {
       "id": "liquid-staking-tokens",
       "name": "Liquid Staking",
-      "marketCap": 35326378.06640207,
-      "change24h": -4.530536806608003,
-      "change7d": -4.530536806608003,
-      "change30d": -4.530536806608003,
-      "volume24h": 98861317.59867471,
-      "volumeChange7d": 0,
-      "shareChange7d": 0
+      "marketCap": 36014410.53880596,
+      "change24h": -0.9065923858365892,
+      "change7d": -6.957245318954102,
+      "change30d": -26.884098769716033,
+      "volume24h": 98355846.02957419,
+      "volumeChange7d": null,
+      "shareChange7d": -0.0009408716431886996
     }
   ],
-  "movers": [],
+  "movers": [
+    {
+      "symbol": "ACT",
+      "name": "Act I The AI Prophecy",
+      "sector": "Memecoins",
+      "change7d": 39.4566,
+      "volume24h": 8637967
+    },
+    {
+      "symbol": "BTW",
+      "name": "Bitway",
+      "sector": "DeFi",
+      "change7d": 78.6603,
+      "volume24h": 57574584
+    },
+    {
+      "symbol": "PIEVERSE",
+      "name": "Pieverse",
+      "sector": "AI",
+      "change7d": 76.0085,
+      "volume24h": 6027360
+    },
+    {
+      "symbol": "IOTX",
+      "name": "IoTeX",
+      "sector": "DePIN",
+      "change7d": 70.1748,
+      "volume24h": 18177456
+    },
+    {
+      "symbol": "EDEN",
+      "name": "OpenEden",
+      "sector": "RWA",
+      "change7d": 173.8048,
+      "volume24h": 127894915
+    },
+    {
+      "symbol": "POWER",
+      "name": "Power Protocol",
+      "sector": "Gaming",
+      "change7d": 194.1475,
+      "volume24h": 61745646
+    },
+    {
+      "symbol": "KTA",
+      "name": "Keeta",
+      "sector": "Payments",
+      "change7d": 11.2643,
+      "volume24h": 470436
+    },
+    {
+      "symbol": "STZIG",
+      "name": "Staked ZIG",
+      "sector": "Liquid Staking",
+      "change7d": 1.8608,
+      "volume24h": 244812
+    }
+  ],
   "pools": [
     {
       "name": "TWO / SOL",
       "dex": "pumpswap",
-      "price": "0.001193",
-      "change24h": "2.168",
-      "volume24h": "2982055.68203677",
-      "liquidity": "86306.4948",
-      "buys": 23117,
-      "sells": 19540
-    },
-    {
-      "name": "QEPE / WBTC",
-      "dex": "pumpswap",
-      "price": "0.0002826",
-      "change24h": "-46.475",
-      "volume24h": "2028777.25220686",
-      "liquidity": "54030.5033",
-      "buys": 20546,
-      "sells": 14805
-    },
-    {
-      "name": "bob / SOL",
-      "dex": "pumpswap",
-      "price": "0.0001728",
-      "change24h": "661.497",
-      "volume24h": "2462598.96258375",
-      "liquidity": "29900.3152",
-      "buys": 32930,
-      "sells": 27564
-    },
-    {
-      "name": "FUNNY / SOL",
-      "dex": "pumpswap",
-      "price": "0.0004352",
-      "change24h": "13.637",
-      "volume24h": "81998.9168861323",
-      "liquidity": "41874.5446",
-      "buys": 36495,
-      "sells": 35899
-    },
-    {
-      "name": "ETCHY / SOL",
-      "dex": "meteora",
-      "price": "0.005908",
-      "change24h": "42.765",
-      "volume24h": "999868.820057231",
-      "liquidity": "219540.6886",
-      "buys": 4502,
-      "sells": 3719
-    },
-    {
-      "name": "MOONCAT / WBTC",
-      "dex": "pumpswap",
-      "price": "0.0006632",
-      "change24h": "1428.121",
-      "volume24h": "4161218.78865347",
-      "liquidity": "80409.8682",
-      "buys": 42887,
-      "sells": 33750
+      "price": "0.0005851",
+      "change24h": "-73.512",
+      "volume24h": "2820513.44924126",
+      "liquidity": "61308.2215",
+      "buys": 21974,
+      "sells": 18775
     },
     {
       "name": "Punch / SOL",
       "dex": "pumpswap",
-      "price": "0.0006486",
-      "change24h": "49.978",
-      "volume24h": "377393.199873106",
-      "liquidity": "162672.5541",
-      "buys": 2831,
-      "sells": 2554
+      "price": "0.005382",
+      "change24h": "852.039",
+      "volume24h": "7884625.26109141",
+      "liquidity": "489886.6398",
+      "buys": 40732,
+      "sells": 31461
+    },
+    {
+      "name": "bob / SOL",
+      "dex": "pumpswap",
+      "price": "0.000108",
+      "change24h": "375.804",
+      "volume24h": "2552169.4236426",
+      "liquidity": "23552.7766",
+      "buys": 33937,
+      "sells": 28493
+    },
+    {
+      "name": "QEPE / WBTC",
+      "dex": "pumpswap",
+      "price": "0.0002241",
+      "change24h": "-53.708",
+      "volume24h": "1897246.2270539",
+      "liquidity": "48396.5181",
+      "buys": 19064,
+      "sells": 13724
+    },
+    {
+      "name": "MOONCAT / WBTC",
+      "dex": "pumpswap",
+      "price": "0.000514",
+      "change24h": "1084.2",
+      "volume24h": "4353079.13710439",
+      "liquidity": "70737.4647",
+      "buys": 44371,
+      "sells": 34918
+    },
+    {
+      "name": "BITPE / SOL",
+      "dex": "pumpswap",
+      "price": "0.00169",
+      "change24h": "518.126",
+      "volume24h": "2654668.15867548",
+      "liquidity": "89533.5941",
+      "buys": 145210,
+      "sells": 111154
+    },
+    {
+      "name": "ETCHY / SOL",
+      "dex": "meteora",
+      "price": "0.00478",
+      "change24h": "18.95",
+      "volume24h": "1106822.82915416",
+      "liquidity": "202458.1007",
+      "buys": 4779,
+      "sells": 3843
     },
     {
       "name": "Poppy / SOL",
       "dex": "pumpswap",
-      "price": "0.0003713",
-      "change24h": "130.521",
-      "volume24h": "959187.447374649",
-      "liquidity": "48952.4527",
-      "buys": 11760,
-      "sells": 8339
+      "price": "0.0004343",
+      "change24h": "184.84",
+      "volume24h": "1063853.61219183",
+      "liquidity": "53550.6706",
+      "buys": 12598,
+      "sells": 9174
     }
   ]
 }

@@ -11,6 +11,7 @@ Then open http://localhost:8787
 """
 import json
 import os
+import urllib.parse
 import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
@@ -21,7 +22,7 @@ SECTORS = [
     ("depin", "DePIN"),
     ("real-world-assets-rwa", "RWA"),
     ("gaming", "Gaming"),
-    ("payments", "Payments"),
+    ("payment-solutions", "Payments"),
     ("liquid-staking-tokens", "Liquid Staking"),
 ]
 CG = "https://pro-api.coingecko.com/api/v3"
@@ -34,19 +35,52 @@ def cg(path):
         return json.load(r)
 
 
+def weighted(coins, field):
+    num = den = 0.0
+    for c in coins:
+        v, w = c.get(field), c.get("market_cap")
+        if isinstance(v, (int, float)) and isinstance(w, (int, float)) and w > 0:
+            num += v * w; den += w
+    return num / den if den > 0 else None
+
+
 def rotation():
     cats = {c["id"]: c for c in cg("/coins/categories")}
-    sectors = []
+    sectors, movers = [], []
     for cid, name in SECTORS:
         c = cats.get(cid)
         if not c:
             continue
-        ch = c.get("market_cap_change_24h") or 0
+        change7d = change30d = None
+        try:
+            coins = cg("/coins/markets?vs_currency=usd&category=" + urllib.parse.quote(cid) +
+                       "&price_change_percentage=7d,30d&per_page=100&page=1&sparkline=false")
+            change7d = weighted(coins, "price_change_percentage_7d_in_currency")
+            change30d = weighted(coins, "price_change_percentage_30d_in_currency")
+            cands = [x for x in coins
+                     if isinstance(x.get("price_change_percentage_7d_in_currency"), (int, float))
+                     and (x.get("market_cap") or 0) >= 1e7]
+            if cands:
+                top = max(cands, key=lambda x: x["price_change_percentage_7d_in_currency"])
+                movers.append({"symbol": (top.get("symbol") or "").upper(), "name": top.get("name"),
+                               "sector": name, "change7d": top["price_change_percentage_7d_in_currency"],
+                               "volume24h": top.get("total_volume") or 0})
+        except Exception:
+            pass  # keep null 7d/30d rather than faking 24h values
         sectors.append({
             "id": cid, "name": name, "marketCap": c["market_cap"],
-            "change24h": ch, "change7d": ch, "change30d": ch,
-            "volume24h": c["volume_24h"], "volumeChange7d": 0, "shareChange7d": 0,
+            "change24h": c.get("market_cap_change_24h") or 0,
+            "change7d": change7d, "change30d": change30d,
+            "volume24h": c["volume_24h"], "volumeChange7d": None, "shareChange7d": None,
         })
+    total = sum(x["marketCap"] for x in sectors)
+    prev = [(x["marketCap"] / (1 + x["change7d"] / 100)
+             if x["change7d"] is not None and x["change7d"] > -100 else None) for x in sectors]
+    prev_total = sum(v for v in prev if v)
+    if total > 0 and prev_total > 0:
+        for x, p in zip(sectors, prev):
+            if p:
+                x["shareChange7d"] = (x["marketCap"] / total - p / prev_total) * 100
     pools_raw = cg("/onchain/networks/solana/trending_pools?include=base_token,dex")
     pools = []
     for p in (pools_raw.get("data") or [])[:8]:
@@ -61,7 +95,9 @@ def rotation():
             "buys": ((a.get("transactions") or {}).get("h24") or {}).get("buys", 0),
             "sells": ((a.get("transactions") or {}).get("h24") or {}).get("sells", 0),
         })
-    return {"sectors": sectors, "movers": [], "pools": pools}
+    import datetime
+    return {"generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "sectors": sectors, "movers": movers, "pools": pools}
 
 
 class Handler(SimpleHTTPRequestHandler):
