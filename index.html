@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Narrative Rotation — Which story is the money chasing?</title>
+<meta name="description" content="Track Solana sector rotation (AI, DePIN, RWA, memecoins, DeFi, gaming, payments) with CoinGecko category + onchain Solana pool data. Auto-generated weekly note you can copy as a thread.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Solana Narrative Rotation</h1>
+    <p class="tag">Which story is the money chasing this week?</p>
+  </div>
+  <div class="head-right">
+    <span id="dataBadge" class="badge sample">SAMPLE DATA</span>
+    <span class="attr">Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a></span>
+  </div>
+</header>
+
+<section class="cards" id="kpis"></section>
+
+<main class="grid">
+  <section class="panel wide">
+    <h2>Sector market share &amp; 7d rotation</h2>
+    <p class="sub">Share = sector market cap ÷ tracked Solana-ecosystem sectors. Bars show share now; the arrow is the 7-day share change in percentage points.</p>
+    <div id="shareChart"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Rotation score</h2>
+    <p class="sub">Momentum (7d price) + volume expansion + share gain, normalized 0–100.</p>
+    <div id="scoreChart"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Top movers (7d)</h2>
+    <div id="movers"></div>
+  </section>
+
+  <section class="panel wide">
+    <h2>Sector table</h2>
+    <div class="tablewrap"><table id="sectorTable">
+      <thead><tr><th>Sector</th><th>Market cap</th><th>Share</th><th>24h</th><th>7d</th><th>30d</th><th>Volume 24h</th><th>Vol Δ 7d</th><th>Score</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel wide">
+    <h2>Solana onchain movers <span class="sub">— trending DEX pools on Solana (CoinGecko Onchain / GeckoTerminal)</span></h2>
+    <div class="tablewrap"><table id="poolTable">
+      <thead><tr><th>Pool</th><th>DEX</th><th>Price</th><th>24h</th><th>Volume 24h</th><th>Liquidity</th><th>Buys/Sells 24h</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel wide">
+    <h2>Weekly note <span class="sub">— auto-generated from the data above, copy-ready as a thread</span></h2>
+    <pre id="weeklyNote"></pre>
+    <button id="copyBtn" type="button">Copy weekly note</button>
+    <span id="copyMsg" role="status"></span>
+  </section>
+</main>
+
+<footer>
+  <p>Market &amp; onchain data powered by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>. Sector data: <code>/coins/categories</code> + <code>/coins/markets?category=…</code>. Solana pools: <code>/onchain/networks/solana/trending_pools</code>.</p>
+  <p id="modeNote">Showing clearly-labelled sample data. Deploy the included proxy with your CoinGecko Analyst key to switch this dashboard to live data — the key stays server-side, never in the browser.</p>
+  <p>Built for the Long Tail hackathon (CoinGecko × Superteam), Analytics, Data &amp; Media track. Not financial advice.</p>
+</footer>
+
+<script src="sample-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
