@@ -5,7 +5,11 @@
 A dashboard that tracks rotation across Solana-ecosystem sectors — AI, DePIN,
 RWA, memecoins, DeFi, gaming, payments, liquid staking — and turns it into an
 insight a writer can share: sector market share and its 7-day change, a
-rotation score (momentum + volume expansion + share gain), top movers,
+rotation score (momentum + volume expansion + share gain), a TradingView-style
+candlestick chart per sector (top token by market cap, 1D/7D/30D, crosshair +
+OHLC tooltip, last price polling every 20s so the final candle moves live;
+BTC/SOL/XRP included as a small majors benchmark for context),
+top movers,
 trending Solana DEX pools, and an auto-generated **weekly note** you can copy
 straight into a thread.
 
@@ -45,8 +49,10 @@ npx wrangler deploy
 npx wrangler secret put COINGECKO_API_KEY
 ```
 
-`worker.js` serves the static dashboard and answers `/api/rotation` by calling
-CoinGecko with the secret, cached for 5 minutes.
+`worker.js` serves the static dashboard and answers `/api/rotation`,
+`/api/chart` and `/api/price` by calling CoinGecko with the secret
+(cached 5 min / 5 min / 20 s). Without the secret the UI falls back to the
+labelled live snapshot, including captured snapshot candles.
 
 ## How CoinGecko API is used
 
@@ -59,6 +65,8 @@ uses ~10 calls per refresh (categories + 8 sector markets + pools), cached 5 min
 | `GET /coins/categories` | Sector market cap, 24h volume, 24h market-cap change for the 8 tracked Solana-ecosystem sectors |
 | `GET /coins/markets?category=<id>&price_change_percentage=7d,30d` | Market-cap-weighted 7d/30d sector momentum and top movers per sector |
 | `GET /onchain/networks/solana/trending_pools?include=base_token,dex` | Trending Solana DEX pools: price, 24h change, volume, liquidity (reserve), buy/sell counts |
+| `GET /coins/{id}/ohlc?vs_currency=usd&days=1\|7\|30` | Candlesticks for the chart panel (top token per sector, switchable) |
+| `GET /simple/price?ids=<id>&vs_currencies=usd` | Last-price polling every 20s (proxy-cached 20s) so the final candle moves live |
 
 The rotation score is computed in the browser from those inputs:
 45% 7-day momentum + 35% volume expansion + 20% market-share gain, each
@@ -105,7 +113,8 @@ screenshots/     dashboard previews
 - [x] Server-side proxy design (local Python + Cloudflare Worker)
 - [x] Hackathon Analyst key verified live; real-data snapshot (`live-snapshot.json`) embedded as labelled fallback
 - [x] Real 7d/30d category momentum + movers in live snapshot and proxy (Payments = `payment-solutions` category)
-- [ ] Set Worker secret → continuously live data instead of labelled snapshot
+- [x] Set Worker secret → continuously live data instead of labelled snapshot
+- [x] TradingView-style candlestick chart (sector + top-token switcher, 1D/7D/30D, crosshair, 20s last-price polling)
 - [x] Deploy live demo (Cloudflare Worker)
 - [ ] Recapture screenshots from the live build
 - [ ] Demo video ≤ 3 minutes

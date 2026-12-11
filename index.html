@@ -21,6 +21,24 @@
 
 <section class="cards" id="kpis"></section>
 
+<section class="panel chart-panel">
+  <div class="chart-head">
+    <div>
+      <h2><span id="liveDot" class="live-dot" hidden></span><span id="chartTitle">Sector chart</span></h2>
+      <p class="sub" id="chartInfo">Loading candles…</p>
+    </div>
+    <div class="chart-days" id="chartDays" role="group" aria-label="Chart range"></div>
+  </div>
+  <div class="chart-sectors" id="chartSectors" role="group" aria-label="Sector"></div>
+  <div class="chart-tokens" id="chartTokens" role="group" aria-label="Top tokens in sector"></div>
+  <div class="chart-majors"><span class="majors-label">Benchmark · Majors</span><span id="chartMajors" role="group" aria-label="Majors benchmark"></span></div>
+  <div class="chart-wrap" id="chartWrap">
+    <canvas id="candleChart"></canvas>
+    <div class="chart-tip" id="chartTip" hidden></div>
+  </div>
+  <p class="sub chart-note">Candlesticks: top token by market cap in the selected Solana sector (switch tokens above); BTC/SOL/XRP are a majors benchmark for context. OHLC from CoinGecko <code>/coins/{id}/ohlc</code> via the server-side proxy — the API key never reaches the browser.</p>
+</section>
+
 <main class="grid">
   <section class="panel wide">
     <h2>Sector market share &amp; rotation</h2>

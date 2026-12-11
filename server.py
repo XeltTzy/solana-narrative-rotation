@@ -25,6 +25,8 @@ SECTORS = [
     ("payment-solutions", "Payments"),
     ("liquid-staking-tokens", "Liquid Staking"),
 ]
+# Benchmark majors for context only; Solana sectors stay the focus/default.
+MAJORS = [("bitcoin", "BTC", "Bitcoin"), ("solana", "SOL", "Solana"), ("ripple", "XRP", "XRP")]
 CG = "https://pro-api.coingecko.com/api/v3"
 KEY = os.environ.get("COINGECKO_API_KEY", "")
 
@@ -100,8 +102,76 @@ def rotation():
             "sectors": sectors, "movers": movers, "pools": pools}
 
 
+def chart(sector_id, coin_id, days):
+    is_majors = sector_id == "majors"
+    sector = ("majors", "Majors benchmark") if is_majors else next((s for s in SECTORS if s[0] == sector_id), None)
+    if not sector:
+        raise ValueError("unknown sector")
+    if is_majors:  # fixed allowlist BTC/SOL/XRP
+        coins = cg("/coins/markets?vs_currency=usd&ids=" + ",".join(m[0] for m in MAJORS) + "&sparkline=false")
+        by_id = {c["id"]: c for c in coins}
+        coins = [by_id.get(m[0], {"id": m[0], "symbol": m[1], "name": m[2]}) for m in MAJORS]
+    else:
+        coins = cg("/coins/markets?vs_currency=usd&category=" + urllib.parse.quote(sector_id) +
+                   "&order=market_cap_desc&per_page=10&page=1&sparkline=false")[:5]
+    tokens = [{"id": c["id"], "symbol": (c.get("symbol") or "").upper(), "name": c.get("name"),
+               "marketCap": c.get("market_cap"), "price": c.get("current_price")} for c in coins]
+    if not tokens:
+        raise ValueError("no tokens in sector")
+    coin = next((t for t in tokens if t["id"] == coin_id), tokens[0])
+    ohlc = cg("/coins/" + urllib.parse.quote(coin["id"]) + "/ohlc?vs_currency=usd&days=" + str(days))
+    candles = [[float(x) for x in c[:5]] for c in ohlc if isinstance(c, list) and len(c) >= 5]
+    import datetime
+    return {"generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "sector": {"id": sector[0], "name": sector[1]}, "coin": coin,
+            "tokens": tokens, "days": days, "candles": candles}
+
+
+_price_cache = {}
+
+
+def price(coin_id):
+    import re, time
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,60}", coin_id or ""):
+        raise ValueError("bad coin id")
+    hit = _price_cache.get(coin_id)
+    if hit and time.time() - hit[0] < 20:
+        return {**hit[1], "cached": True}
+    raw = cg("/simple/price?ids=" + urllib.parse.quote(coin_id) +
+             "&vs_currencies=usd&include_24hr_change=true")
+    row = raw.get(coin_id)
+    if not row or not isinstance(row.get("usd"), (int, float)):
+        raise ValueError("coin not found")
+    import datetime
+    data = {"coin": coin_id, "price": row["usd"], "change24h": row.get("usd_24h_change"),
+            "at": datetime.datetime.now(datetime.timezone.utc).isoformat()}
+    _price_cache[coin_id] = (time.time(), data)
+    return data
+
+
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/price":
+            if not KEY:
+                return self._json(503, {"error": "COINGECKO_API_KEY not set"})
+            q = urllib.parse.parse_qs(parsed.query)
+            try:
+                return self._json(200, price(q.get("coin", [""])[0]))
+            except Exception as e:  # noqa: BLE001
+                return self._json(502, {"error": str(e)})
+        if parsed.path == "/api/chart":
+            if not KEY:
+                return self._json(503, {"error": "COINGECKO_API_KEY not set"})
+            q = urllib.parse.parse_qs(parsed.query)
+            days = int(q.get("days", ["7"])[0]) if q.get("days", ["7"])[0].isdigit() else 7
+            if days not in (1, 7, 14, 30):
+                days = 7
+            try:
+                return self._json(200, chart(q.get("sector", ["solana-meme-coins"])[0],
+                                             q.get("coin", [""])[0], days))
+            except Exception as e:  # noqa: BLE001
+                return self._json(502, {"error": str(e)})
         if self.path == "/api/rotation":
             if not KEY:
                 return self._json(503, {"error": "COINGECKO_API_KEY not set"})

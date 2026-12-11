@@ -12,6 +12,13 @@ const SECTORS = [
   ["payment-solutions", "Payments"],
   ["liquid-staking-tokens", "Liquid Staking"]
 ];
+// Benchmark majors shown next to the Solana sectors for context only —
+// the dashboard's focus (and default chart) stays Solana sector rotation.
+const MAJORS = [
+  ["bitcoin", "BTC", "Bitcoin"],
+  ["solana", "SOL", "Solana"],
+  ["ripple", "XRP", "XRP"]
+];
 const CG = "https://pro-api.coingecko.com/api/v3";
 
 async function cg(env, path) {
@@ -101,9 +108,80 @@ async function rotation(env) {
   return { generatedAt: new Date().toISOString(), sectors, movers, pools };
 }
 
+async function chart(env, sectorId, coinId, days) {
+  const isMajors = sectorId === "majors";
+  const sector = isMajors ? ["majors", "Majors benchmark"] : SECTORS.find(([id]) => id === sectorId);
+  if (!sector) { const e = new Error("unknown sector"); e.status = 400; throw e; }
+  // Majors benchmark: fixed allowlist BTC/SOL/XRP. Sectors: top-5 by mcap.
+  const coins = isMajors
+    ? await cg(env, "/coins/markets?vs_currency=usd&ids=" + MAJORS.map((m) => m[0]).join(",") + "&sparkline=false")
+    : await cg(env, "/coins/markets?vs_currency=usd&category=" + encodeURIComponent(sectorId) +
+        "&order=market_cap_desc&per_page=10&page=1&sparkline=false");
+  const byId = Object.fromEntries(coins.map((c) => [c.id, c]));
+  const tokens = (isMajors ? MAJORS.map(([id, sym, name]) => byId[id] || { id, symbol: sym, name }) : coins.slice(0, 5)).map((c) => ({
+    id: c.id, symbol: (c.symbol || "").toUpperCase(), name: c.name,
+    marketCap: c.market_cap ?? null, price: c.current_price ?? null
+  }));
+  if (!tokens.length) { const e = new Error("no tokens in sector"); e.status = 502; throw e; }
+  // Only tokens from this sector's top list may be charted (no open proxy).
+  const coin = tokens.find((t) => t.id === coinId) || tokens[0];
+  const ohlc = await cg(env, "/coins/" + encodeURIComponent(coin.id) + "/ohlc?vs_currency=usd&days=" + days);
+  const candles = (Array.isArray(ohlc) ? ohlc : [])
+    .filter((c) => Array.isArray(c) && c.length >= 5)
+    .map((c) => [Number(c[0]), Number(c[1]), Number(c[2]), Number(c[3]), Number(c[4])])
+    .filter((c) => c.every(Number.isFinite));
+  return {
+    generatedAt: new Date().toISOString(),
+    sector: { id: sector[0], name: sector[1] },
+    coin, tokens, days, candles
+  };
+}
+
+// Lightweight last-price for live polling. Cached 20s in-isolate so many
+// viewers polling every 20s still cost ~3 CoinGecko calls/min per token
+// (Analyst limit is 500/min).
+const priceCache = new Map();
+async function price(env, coinId) {
+  if (!/^[a-z0-9][a-z0-9-]{0,60}$/.test(coinId)) { const e = new Error("bad coin id"); e.status = 400; throw e; }
+  const hit = priceCache.get(coinId);
+  if (hit && Date.now() - hit.at < 20000) return { ...hit.data, cached: true };
+  const raw = await cg(env, "/simple/price?ids=" + encodeURIComponent(coinId) + "&vs_currencies=usd&include_24hr_change=true");
+  const row = raw[coinId];
+  if (!row || typeof row.usd !== "number") { const e = new Error("coin not found"); e.status = 404; throw e; }
+  const data = { coin: coinId, price: row.usd, change24h: row.usd_24h_change ?? null, at: new Date().toISOString() };
+  priceCache.set(coinId, { at: Date.now(), data });
+  return data;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/price") {
+      if (!env.COINGECKO_API_KEY) return Response.json({ error: "COINGECKO_API_KEY secret not set" }, { status: 503 });
+      try {
+        // Shared edge cache (20s) on top of the in-isolate cache: many
+        // viewers polling still cost ~3 CoinGecko calls/min per token.
+        const cacheKey = new Request(url.origin + "/api/price?coin=" + encodeURIComponent(url.searchParams.get("coin") || ""));
+        const hit = await caches.default.match(cacheKey);
+        if (hit) return hit;
+        const data = await price(env, url.searchParams.get("coin") || "");
+        const resp = Response.json(data, { headers: { "cache-control": "public, max-age=20" } });
+        await caches.default.put(cacheKey, resp.clone());
+        return resp;
+      } catch (e) {
+        return Response.json({ error: String(e.message || e) }, { status: e.status || 502 });
+      }
+    }
+    if (url.pathname === "/api/chart") {
+      if (!env.COINGECKO_API_KEY) return Response.json({ error: "COINGECKO_API_KEY secret not set" }, { status: 503 });
+      const days = [1, 7, 14, 30].includes(Number(url.searchParams.get("days"))) ? Number(url.searchParams.get("days")) : 7;
+      try {
+        const data = await chart(env, url.searchParams.get("sector") || "solana-meme-coins", url.searchParams.get("coin") || "", days);
+        return Response.json(data, { headers: { "cache-control": "public, max-age=300" } });
+      } catch (e) {
+        return Response.json({ error: String(e.message || e) }, { status: e.status || 502 });
+      }
+    }
     if (url.pathname === "/api/rotation") {
       if (!env.COINGECKO_API_KEY) return Response.json({ error: "COINGECKO_API_KEY secret not set" }, { status: 503 });
       try {
